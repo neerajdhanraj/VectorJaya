@@ -1,0 +1,32 @@
+Package: VectorJaya
+Type: Package
+Title: Vectorized Jaya Optimization with Constraint Handling
+Version: 2.0.0
+Authors@R: person(
+    given = "Neeraj Dhanraj",
+    family = "Bokde",
+    email = "neerajdhanraj@gmail.com",
+    role = c("aut", "cre")
+    )
+Description: Implements the Jaya population-based optimization algorithm
+    described by Rao (2016) <doi:10.5267/j.ijiec.2015.8.004>. The package
+    provides matrix-based objective evaluation, single- and multi-objective
+    optimization, feasibility-first and penalty-based constraint handling,
+    hybrid constraint guidance, bound repair, and an ask-tell interface for
+    objectives evaluated by external simulators.
+License: MIT + file LICENSE
+Encoding: UTF-8
+RoxygenNote: 7.3.2
+Depends: R (>= 4.1.0)
+Imports:
+    graphics,
+    parallel,
+    stats
+Suggests:
+    knitr,
+    rmarkdown,
+    testthat (>= 3.0.0)
+VignetteBuilder: knitr
+Config/testthat/edition: 3
+URL: https://github.com/neerajbokde/VectorJaya
+BugReports: https://github.com/neerajbokde/VectorJaya/issues

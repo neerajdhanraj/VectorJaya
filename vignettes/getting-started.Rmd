@@ -1,0 +1,120 @@
+---
+title: "Getting Started with VectorJaya"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Getting Started with VectorJaya}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, setup, include=FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(VectorJaya)
+```
+
+## Single-objective optimization
+
+The main `jaya()` function accepts an ordinary row-wise objective:
+
+```{r}
+sphere <- function(x) sum(x^2)
+
+fit <- jaya(
+  sphere,
+  lower = rep(-5, 3),
+  upper = rep(5, 3),
+  popSize = 25,
+  maxiter = 40,
+  seed = 10
+)
+
+fit$Best
+```
+
+For matrix-based evaluation, set `vectorized = TRUE`:
+
+```{r}
+sphere_matrix <- function(X) rowSums(X^2)
+
+fit_matrix <- jaya(
+  sphere_matrix,
+  lower = rep(-5, 3),
+  upper = rep(5, 3),
+  vectorized = TRUE,
+  popSize = 25,
+  maxiter = 40,
+  seed = 10
+)
+
+fit_matrix$Best
+```
+
+## Explicit constraints
+
+Inequality functions return values that must be no greater than zero.
+
+```{r}
+g1 <- function(x) 1 - x[1] - x[2]
+
+fit_constraint <- jaya(
+  function(x) sum(x^2),
+  lower = c(0, 0),
+  upper = c(2, 2),
+  constraints = list(g1),
+  constraint_method = "feasibility",
+  popSize = 30,
+  maxiter = 50,
+  seed = 12
+)
+
+fit_constraint$Best
+```
+
+The penalty and hybrid methods are selected by changing
+`constraint_method`. Equality constraints can be supplied through
+`eq_constraints`, together with an `eq_tol` value.
+
+## Multi-objective optimization
+
+```{r}
+tradeoff <- function(X) {
+  cbind(
+    f1 = rowSums(X^2),
+    f2 = rowSums((X - 2)^2)
+  )
+}
+
+multi_fit <- jaya_multi(
+  tradeoff,
+  lower = rep(-5, 2),
+  upper = rep(5, 2),
+  vectorized = TRUE,
+  popSize = 40,
+  maxiter = 50,
+  seed = 14
+)
+
+head(multi_fit$Pareto_Front)
+```
+
+## External evaluations
+
+The ask-tell interface separates candidate generation from evaluation:
+
+```{r}
+optimizer <- jaya_asktell(
+  lower = rep(-5, 2),
+  upper = rep(5, 2),
+  popSize = 15,
+  maxiter = 10,
+  seed = 15
+)
+
+while (!optimizer$is_finished()) {
+  candidates <- optimizer$ask()
+  values <- rowSums(candidates^2)
+  optimizer$tell(values)
+}
+
+optimizer$get_best()
+```

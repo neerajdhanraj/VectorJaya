@@ -1,0 +1,10 @@
+citHeader("To cite VectorJaya in publications, use:")
+
+bibentry(
+  bibtype = "Manual",
+  title = "VectorJaya: Vectorized Jaya Optimization with Constraint Handling",
+  author = person("Neeraj Dhanraj", "Bokde"),
+  year = "2026",
+  note = "R package version 2.0.0",
+  url = "https://github.com/neerajbokde/VectorJaya"
+)
