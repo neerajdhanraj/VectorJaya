@@ -121,15 +121,16 @@
            call. = FALSE)
     }
   } else {
-    evaluator <- function(i, X, fun) {
-      value <- tryCatch(fun(X[i, ]), error = function(e) NA_real_)
+    evaluator <- function(i, candidates, objective) {
+      value <- tryCatch(objective(candidates[i, ]),
+                        error = function(e) NA_real_)
       as.numeric(value)
     }
     if (is.null(cluster)) {
-      rows <- lapply(seq_len(n), evaluator, X = X, fun = fun)
+      rows <- lapply(seq_len(n), evaluator, candidates = X, objective = fun)
     } else {
       rows <- parallel::parLapply(
-        cluster, seq_len(n), evaluator, X = X, fun = fun
+        cluster, seq_len(n), evaluator, candidates = X, objective = fun
       )
     }
     widths <- lengths(rows)

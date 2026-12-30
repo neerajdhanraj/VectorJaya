@@ -1,5 +1,8 @@
 # VectorJaya 2.0.0
 
+- Fixed row-wise (`vectorized = FALSE`) evaluation, which stopped with
+  "'seq_len(n)' is not a function" for single- and multi-objective problems
+  and for lists of constraint functions, and also failed with `parallel = TRUE`.
 - Released under the MIT License.
 - Introduces `jaya()` as the main interface for unconstrained, penalty-based,
   feasibility-first, and hybrid single-objective optimization.
