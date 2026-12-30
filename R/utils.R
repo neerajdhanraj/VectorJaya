@@ -151,8 +151,9 @@
 
 .evaluate_rows <- function(X, fun, cluster = NULL) {
   n <- nrow(X)
-  evaluator <- function(i, X, fun) {
-    value <- tryCatch(fun(X[i, ]), error = function(e) NA_real_)
+  evaluator <- function(i, candidates, objective) {
+    value <- tryCatch(objective(candidates[i, ]),
+                      error = function(e) NA_real_)
     if (length(value) != 1L || !is.numeric(value)) {
       return(NA_real_)
     }
@@ -160,11 +161,12 @@
   }
 
   if (is.null(cluster)) {
-    values <- vapply(seq_len(n), evaluator, numeric(1), X = X, fun = fun)
+    values <- vapply(seq_len(n), evaluator, numeric(1),
+                     candidates = X, objective = fun)
   } else {
     values <- unlist(
       parallel::parLapply(
-        cluster, seq_len(n), evaluator, X = X, fun = fun
+        cluster, seq_len(n), evaluator, candidates = X, objective = fun
       ),
       use.names = FALSE
     )
